@@ -21,4 +21,14 @@ Features:
 - Searchable track list based on the in-game Music List
 - Generates installation instructions and verification reports
 - Creates a ZIP archive for every generated mod
-- Does not include or distribute Nintendo game files, keys, firmware, or copyrighted music
+
+# Requirements
+
+- A Windows PC
+- A legally obtained copy of Super Mario Odyssey
+- A complete RomFS dump from your own game
+- The `SoundData` and `LocalizedData` folders from the RomFS
+- At least one MP3 or WAV file you have permission to use
+- A supported Nintendo Switch emulator, or an Atmosphère-enabled Nintendo Switch
+- Enough free storage space for the generated mod files
+- No external audio converter or FFmpeg installation is required
