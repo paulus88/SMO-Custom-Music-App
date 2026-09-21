@@ -1,10 +1,9 @@
 # SMO-Custom-Music-App
 A Windows app for creating custom music mods for Super Mario Odyssey.
 
-Features:
+# Features:
 - Replaces music in Super Mario Odyssey using custom MP3 or WAV files
 - Supports all 82 tracks shown in the in-game Music List
-- Supports 142 of 144 detected internal music targets
 - Includes support for 8-bit tracks
 - Supports rhythm-sensitive and multi-layered tracks
 - Preserves required original track duration, loops, regions, sample rates, and channel layouts
@@ -23,7 +22,6 @@ Features:
 - Creates a ZIP archive for every generated mod
 
 # Requirements
-
 - A Windows PC
 - A legally obtained copy of Super Mario Odyssey
 - A complete RomFS dump from your own game
