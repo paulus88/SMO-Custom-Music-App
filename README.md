@@ -20,7 +20,7 @@ Features:
 - Generates installation instructions and verification reports
 - Creates a ZIP archive for every generated mod
 
-Requirements
+Requirements:
 - A Windows PC
 - A legally obtained copy of Super Mario Odyssey
 - A complete RomFS dump from your own game
