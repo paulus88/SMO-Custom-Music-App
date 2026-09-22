@@ -1,33 +1,64 @@
-# SMO-Custom-Music-App
-A Windows app for creating custom music mods for Super Mario Odyssey.
+# Odyssey Music Builder 1.0
 
-Features:
-- Replaces music in Super Mario Odyssey using custom MP3 or WAV files
-- Supports all 82 tracks shown in the in-game Music List
-- Includes support for 8-bit tracks
-- Supports rhythm-sensitive and multi-layered tracks
-- Preserves required original track duration, loops, regions, sample rates, and channel layouts
-- Automatically shortens or repeats songs when fixed timing is required
-- Single-track replacement mode
-- Batch mode supporting up to 83 input files
-- Ordered or randomized batch assignment
-- Allows the same MP3 to be added multiple times
-- Automatically combines shared prefetch changes in batch mods
-- Creates mods for supported Nintendo Switch emulators
-- Creates ready-to-install Atmosphère mods for Nintendo Switch
-- German and English interface
-- Searchable track list based on the in-game Music List
-- Generates installation instructions and verification reports
-- Creates a ZIP archive for every generated mod
+Odyssey Music Builder is an unofficial Windows tool for replacing music in a legally dumped copy of Super Mario Odyssey. It accepts MP3 and WAV files and creates ready-to-install LayeredFS mods for supported emulators or an Atmosphère-enabled Nintendo Switch.
 
-<img width="1118" height="818" alt="Screenshot 2026-09-21 193150" src="https://github.com/user-attachments/assets/8b1ebe73-4032-4922-9bd3-1e8731cba591" /> <img width="982" height="711" alt="Screenshot 2026-09-21 193223" src="https://github.com/user-attachments/assets/0add3058-39f7-4e2e-87c1-fe7d09780e94" />
+## Features
 
-Requirements:
-- A Windows PC
-- A legally obtained copy of Super Mario Odyssey
-- A complete RomFS dump from your own game
-- The `SoundData` and `LocalizedData` folders from the RomFS
-- At least one MP3 or WAV file you have permission to use
-- A supported Nintendo Switch emulator, or an Atmosphère-enabled Nintendo Switch
-- Enough free storage space for the generated mod files
-- No external audio converter or FFmpeg installation is required
+- All 83 tracks shown in the in-game Music List can be replaced.
+- 142 of 144 detected internal targets are supported, including 59 hidden randomizer targets.
+- Single-track and batch creation with ordered or random assignment.
+- Built-in MP3/WAV conversion; no external converter is required.
+- German and English interface with a persistent language selector.
+- Emulator output and Atmosphère Switch output.
+- Original RomFS files are read only and are never modified.
+
+## Requirements
+
+- Windows with .NET Framework 4.x.
+- A complete RomFS dump from your own copy of Super Mario Odyssey.
+- `SoundData` and `LocalizedData` must both be present in the dump.
+- For console use: a Switch environment capable of loading legitimate LayeredFS mods through Atmosphère.
+
+No game files, keys, firmware, copyrighted music, or Nintendo assets are included.
+
+## Use
+
+1. Keep `Odyssey-Music.exe`, its `.config` file, and the `lib` folder together.
+2. Run `Odyssey-Music.exe`.
+3. Select the complete RomFS folder or its `SoundData` folder.
+4. Select a game track and choose or drop an MP3/WAV file.
+5. Choose `Emulator` or `Nintendo Switch` as the output.
+6. Select **Create mod**. Generated files are written to `My Mods` beside the application.
+
+Batch mode accepts up to 83 input files. Hidden randomizer targets are filled automatically from the selected files.
+
+## Installation
+
+### Emulator
+
+Open the game's mod directory in your emulator and copy the generated `Odyssey-Music` folder into it. Disable other music mods that replace the same files or shared prefetch archives.
+
+### Nintendo Switch
+
+Copy the generated `atmosphere` folder to the root of the SD card and merge folders. The resulting path is:
+
+```text
+atmosphere/contents/0100000000010000/romfs/SoundData
+```
+
+Fully power off the console before changing SD card files. Back up an existing title folder before merging, and disable conflicting music mods.
+
+## Building from source
+
+Run `BUILD.ps1` on Windows. It uses the .NET Framework C# compiler included with Windows. The required third-party DLLs and their license notices are stored in `lib`.
+
+## Known limitations
+
+Two hidden randomizer-only targets are not currently replaceable:
+
+- Snow Kingdom town jingle
+- New Donk City scenario 2 layered stream
+
+## Legal notice
+
+This is an unofficial fan-made tool and is not affiliated with or endorsed by Nintendo. Super Mario Odyssey and related names are trademarks of their respective owners. Use only game data and music you have the legal right to use and distribute.
