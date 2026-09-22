@@ -20,8 +20,7 @@ Features:
 - Generates installation instructions and verification reports
 - Creates a ZIP archive for every generated mod
 
-<img width="1118" height="818" alt="Screenshot 2026-09-21 193150" src="https://github.com/user-attachments/assets/8b1ebe73-4032-4922-9bd3-1e8731cba591" />
-<img width="982" height="711" alt="Screenshot 2026-09-21 193223" src="https://github.com/user-attachments/assets/0add3058-39f7-4e2e-87c1-fe7d09780e94" />
+<img width="1118" height="818" alt="Screenshot 2026-09-21 193150" src="https://github.com/user-attachments/assets/8b1ebe73-4032-4922-9bd3-1e8731cba591" /> <img width="982" height="711" alt="Screenshot 2026-09-21 193223" src="https://github.com/user-attachments/assets/0add3058-39f7-4e2e-87c1-fe7d09780e94" />
 
 Requirements:
 - A Windows PC
