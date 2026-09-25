@@ -62,3 +62,5 @@ Two hidden randomizer-only targets are not currently replaceable:
 ## Legal notice
 
 This is an unofficial fan-made tool and is not affiliated with or endorsed by Nintendo. Super Mario Odyssey and related names are trademarks of their respective owners. Use only game data and music you have the legal right to use and distribute.
+
+Generated mods can still contain unmodified game data, including parts of the original audio streams and archives. Creating a mod from your own game dump does not automatically give you permission to publish or share that mod. Check the rights to all game data and music it contains before distributing it. Do not include your RomFS dump in a release.
