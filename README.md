@@ -50,7 +50,7 @@ Fully power off the console before changing SD card files. Back up an existing t
 
 ## Building from source
 
-Run `BUILD.ps1` on Windows. It uses the .NET Framework C# compiler included with Windows. The required third-party DLLs and their license notices are stored in `lib`.
+Run `BUILD.ps1` on Windows. It uses the .NET Framework C# compiler included with Windows. The required third-party DLLs and their complete license texts are stored in `lib`. A component overview is available in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 ## Known limitations
 
