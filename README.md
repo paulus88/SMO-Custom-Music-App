@@ -1,4 +1,4 @@
-# Odyssey Music Builder 1.0
+# Odyssey Music Builder 1.1
 
 Odyssey Music Builder is an unofficial Windows tool for replacing music in a legally dumped copy of Super Mario Odyssey. It accepts MP3 and WAV files and creates ready-to-install LayeredFS mods for supported emulators or an Atmosphère-enabled Nintendo Switch.
 
@@ -10,6 +10,7 @@ Odyssey Music Builder is an unofficial Windows tool for replacing music in a leg
 - Built-in MP3/WAV conversion; no external converter is required.
 - German and English interface with a persistent language selector.
 - Emulator output and Atmosphère Switch output.
+- Shareable patch output for individual tracks and batches, plus an in-app patch installer.
 - Original RomFS files are read only and are never modified.
 
 ## Requirements
@@ -27,10 +28,16 @@ No game files, keys, firmware, copyrighted music, or Nintendo assets are include
 2. Run `Odyssey-Music.exe`.
 3. Select the complete RomFS folder or its `SoundData` folder.
 4. Select a game track and choose or drop an MP3/WAV file.
-5. Choose `Emulator` or `Nintendo Switch` as the output.
+5. Choose `Emulator`, `Nintendo Switch`, or `Shareable patch` as the output.
 6. Select **Create mod**. Generated files are written to `My Mods` beside the application.
 
 Batch mode accepts up to 83 input files. Hidden randomizer targets are filled automatically from the selected files.
+
+## Shareable patches
+
+Choose **Shareable patch** and create the mod. Only `SHARE-THIS-PATCH.zip` in the resulting folder is intended for sharing. It contains changed byte ranges, file paths, and hashes, not ready-to-install game files. The recipient opens Odyssey Music Builder, chooses their own unmodified RomFS dump, clicks **Apply patch**, selects the ZIP and the desired emulator or Switch target. The original game files must match the patch's SHA-256 hashes. The resulting playable mod contains game data and must not be redistributed.
+
+Patch mode reduces the amount of original game data copied into the distributable package. It does **not** guarantee that every changed byte is free of Nintendo-owned material, or that sharing the patch is legally safe. Use only music you have the right to share. Do not distribute the generated full mod, your RomFS dump, or copyrighted songs without permission.
 
 ## Installation
 

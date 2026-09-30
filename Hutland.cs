@@ -256,6 +256,11 @@ public static partial class HutlandAudio {
         return Build(input,soundData,outputRoot,loop,report,track,trackNo,true,ModOutputTarget.Emulator);
     }
     public static string Build(string input,string soundData,string outputRoot,bool loop,Action<string> report,string track,int trackNo,ModOutputTarget outputTarget) {
+        if(outputTarget==ModOutputTarget.ShareablePatch){
+            string temporary=Path.Combine(Path.GetTempPath(),"OM-Patch-"+Guid.NewGuid().ToString("N"));
+            try{string mod=Build(input,soundData,temporary,loop,report,track,trackNo,false,ModOutputTarget.Emulator);return PatchPackage.Create(mod,soundData,outputRoot);}
+            finally{if(Directory.Exists(temporary))Directory.Delete(temporary,true);}
+        }
         return Build(input,soundData,outputRoot,loop,report,track,trackNo,true,outputTarget);
     }
     static GameRoute RouteForFile(string soundData,string track){
@@ -401,6 +406,9 @@ public class LegacyHutlandWindow : Form {
 public static class Program {
     [STAThread] public static int Main(string[] args) {
         try {
+            if(args.Length==4&&args[0]=="--pack-patch") {Console.WriteLine(PatchPackage.Create(args[1],args[2],args[3]));return 0;}
+            if(args.Length==5&&args[0]=="--apply-patch") {Console.WriteLine(PatchPackage.Apply(args[1],args[2],args[3],args[4]=="switch"?ModOutputTarget.NintendoSwitch:ModOutputTarget.Emulator));return 0;}
+            if(args.Length>=5&&args.Length<=6&&args[0]=="--build-patch") {Console.WriteLine(HutlandAudio.Build(args[1],args[2],args[3],true,s=>Console.WriteLine(s),args[4],args.Length==6?int.Parse(args[5]):0,ModOutputTarget.ShareablePatch));return 0;}
             if(args.Length>=4&&args.Length<=6&&args[0]=="--build") {
                 string r=HutlandAudio.Build(args[1],args[2],args[3],true,s=>Console.WriteLine(s),args.Length>=5?args[4]:HutlandAudio.Track,args.Length==6?int.Parse(args[5]):0);
                 Console.WriteLine(r);return 0;

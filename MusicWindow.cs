@@ -23,7 +23,7 @@ public static class UiLanguage {
     public static void Toggle(){Set(!english);}
 }
 
-public enum ModOutputTarget { Emulator, NintendoSwitch }
+public enum ModOutputTarget { Emulator, NintendoSwitch, ShareablePatch }
 
 public static class MusicStyle {
     public static readonly Color Paper=Color.FromArgb(246,245,239),Gold=Color.FromArgb(169,145,0),Ink=Color.FromArgb(57,57,54),Muted=Color.FromArgb(121,121,114);
@@ -77,7 +77,7 @@ public class MusicWindow:Form {
     readonly TextBox music=new TextBox(),search=new TextBox();
     readonly ListBox tracks=new ListBox();
     readonly Label status=new Label(),folderLabel=new Label(),details=new Label(),selectionTitle=new Label(),count=new Label(),pageTitle=new Label(),searchCaption=new Label(),musicCaption=new Label(),outputCaption=new Label();
-    readonly Button build=MusicStyle.Button("Mod erstellen",true),change=MusicStyle.Button("Ordner ändern"),browse=MusicStyle.Button("MP3 wählen …"),batch=MusicStyle.Button("Stapelmodus …");
+    readonly Button build=MusicStyle.Button("Mod erstellen",true),change=MusicStyle.Button("Ordner ändern"),browse=MusicStyle.Button("MP3 wählen …"),batch=MusicStyle.Button("Stapelmodus …"),applyPatch=MusicStyle.Button("Patch anwenden …");
     readonly Button language=MusicStyle.Button("Deutsch ▼");readonly ContextMenuStrip languageMenu=new ContextMenuStrip();readonly ToolStripMenuItem germanLanguage=new ToolStripMenuItem(),englishLanguage=new ToolStripMenuItem();
     readonly ComboBox outputTarget=new ComboBox();
     readonly CheckBox loop=new CheckBox();readonly RecordView record=new RecordView();
@@ -124,7 +124,7 @@ public class MusicWindow:Form {
         musicCaption.ForeColor=MusicStyle.Muted;musicCaption.Dock=DockStyle.Fill;footer.Controls.Add(musicCaption,0,0);footer.SetColumnSpan(musicCaption,3);
         music.Dock=DockStyle.Fill;music.Font=new Font("Segoe UI",12);music.BorderStyle=BorderStyle.FixedSingle;music.Margin=new Padding(0,4,14,0);footer.Controls.Add(music,0,1);
         browse.Dock=DockStyle.Fill;browse.Margin=new Padding(0,0,12,0);footer.Controls.Add(browse,1,1);build.Dock=DockStyle.Fill;build.Margin=Padding.Empty;build.Enabled=false;footer.Controls.Add(build,2,1);
-        var outputRow=new FlowLayoutPanel {Dock=DockStyle.Fill,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,Margin=Padding.Empty};loop.Text="Ganzen Song wiederholen";loop.Checked=true;loop.AutoSize=true;loop.Margin=new Padding(0,9,20,0);outputRow.Controls.Add(loop);outputCaption.AutoSize=true;outputCaption.Margin=new Padding(0,10,6,0);outputRow.Controls.Add(outputCaption);outputTarget.DropDownStyle=ComboBoxStyle.DropDownList;outputTarget.Width=145;outputTarget.Margin=new Padding(0,5,0,0);outputRow.Controls.Add(outputTarget);footer.Controls.Add(outputRow,0,2);
+        var outputRow=new FlowLayoutPanel {Dock=DockStyle.Fill,FlowDirection=FlowDirection.LeftToRight,WrapContents=false,Margin=Padding.Empty};loop.Text="Ganzen Song wiederholen";loop.Checked=true;loop.AutoSize=true;loop.Margin=new Padding(0,9,20,0);outputRow.Controls.Add(loop);outputCaption.AutoSize=true;outputCaption.Margin=new Padding(0,10,6,0);outputRow.Controls.Add(outputCaption);outputTarget.DropDownStyle=ComboBoxStyle.DropDownList;outputTarget.Width=145;outputTarget.Margin=new Padding(0,5,8,0);outputRow.Controls.Add(outputTarget);applyPatch.Width=135;applyPatch.Height=31;applyPatch.Margin=new Padding(0,4,0,0);outputRow.Controls.Add(applyPatch);footer.Controls.Add(outputRow,0,2);
         batch.Dock=DockStyle.Fill;batch.Margin=new Padding(0,5,12,0);batch.Enabled=false;footer.Controls.Add(batch,1,2);
         change.Dock=DockStyle.Fill;change.Margin=new Padding(0,5,0,0);footer.Controls.Add(change,2,2);
         folderLabel.Text="RomFS: "+Directory.GetParent(root).FullName;folderLabel.AutoEllipsis=true;folderLabel.Dock=DockStyle.Fill;folderLabel.ForeColor=MusicStyle.Muted;folderLabel.Font=new Font("Segoe UI",8);footer.Controls.Add(folderLabel,0,3);
@@ -132,17 +132,17 @@ public class MusicWindow:Form {
         browse.Click+=(s,e)=>{using(var d=new OpenFileDialog {Filter=UiLanguage.T("Musik (MP3, WAV)|*.mp3;*.wav","Music (MP3, WAV)|*.mp3;*.wav")})if(d.ShowDialog(this)==DialogResult.OK)music.Text=d.FileName;};
         music.AllowDrop=true;music.DragEnter+=(s,e)=>{if(e.Data.GetDataPresent(DataFormats.FileDrop))e.Effect=DragDropEffects.Copy;};music.DragDrop+=(s,e)=>{var paths=(string[])e.Data.GetData(DataFormats.FileDrop);if(paths.Length==1)music.Text=paths[0];};
         build.EnabledChanged+=(s,e)=>{build.BackColor=build.Enabled?MusicStyle.Gold:Color.FromArgb(225,223,212);};
-        build.Click+=Build;batch.Click+=(s,e)=>{using(var dialog=new BatchWindow(root,catalog.Where(t=>t.Reason==null),SelectedOutputTarget))dialog.ShowDialog(this);};change.Click+=async(s,e)=>{string selected=ChooseFolder(this);if(selected!=null){root=selected;await LoadTracks();}};
+        build.Click+=Build;applyPatch.Click+=ApplyPatch;batch.Click+=(s,e)=>{using(var dialog=new BatchWindow(root,catalog.Where(t=>t.Reason==null),SelectedOutputTarget))dialog.ShowDialog(this);};change.Click+=async(s,e)=>{string selected=ChooseFolder(this);if(selected!=null){root=selected;await LoadTracks();}};
         languageMenu.ShowImageMargin=false;languageMenu.Items.Add(germanLanguage);languageMenu.Items.Add(englishLanguage);language.Click+=(s,e)=>{if(!busy)languageMenu.Show(language,new Point(0,language.Height));};germanLanguage.Click+=async(s,e)=>await ChangeLanguage(false);englishLanguage.Click+=async(s,e)=>await ChangeLanguage(true);
         ApplyLanguage();
         Shown+=async(s,e)=>{if(!preview)await LoadTracks();};FormClosing+=(s,e)=>{if(busy){e.Cancel=true;MessageBox.Show(this,UiLanguage.T("Bitte warten, bis die aktuelle Prüfung oder Umwandlung fertig ist.","Please wait until the current scan or conversion has finished."));}};
     }
-    ModOutputTarget SelectedOutputTarget {get{return outputTarget.SelectedIndex==1?ModOutputTarget.NintendoSwitch:ModOutputTarget.Emulator;}}
+    ModOutputTarget SelectedOutputTarget {get{return outputTarget.SelectedIndex==2?ModOutputTarget.ShareablePatch:outputTarget.SelectedIndex==1?ModOutputTarget.NintendoSwitch:ModOutputTarget.Emulator;}}
     async Task ChangeLanguage(bool english){if(busy||UiLanguage.English==english)return;UiLanguage.Set(english);ApplyLanguage();search.Clear();await LoadTracks();}
     void ApplyLanguage(){
         Text=UiLanguage.T("Odyssey Music • Musikliste","Odyssey Music • Music List");pageTitle.Text=UiLanguage.T("Musikliste","Music List");searchCaption.Text=UiLanguage.T("Suche","Search");musicCaption.Text=UiLanguage.T("DEINE MUSIK   ·   MP3 oder WAV hier hineinziehen","YOUR MUSIC   ·   Drop an MP3 or WAV file here");
         build.Text=UiLanguage.T("Mod erstellen","Create mod");change.Text=UiLanguage.T("Ordner ändern","Change folder");browse.Text=UiLanguage.T("MP3 wählen …","Choose MP3 …");batch.Text=UiLanguage.T("Stapelmodus …","Batch mode …");language.Text=(UiLanguage.English?"English":"Deutsch")+"  ▼";germanLanguage.Text="Deutsch";englishLanguage.Text="English";germanLanguage.Checked=!UiLanguage.English;englishLanguage.Checked=UiLanguage.English;
-        int selected=outputTarget.SelectedIndex<0?0:outputTarget.SelectedIndex;outputCaption.Text=UiLanguage.T("Ausgabe:","Output:");outputTarget.BeginUpdate();outputTarget.Items.Clear();outputTarget.Items.Add("Emulator");outputTarget.Items.Add("Nintendo Switch");outputTarget.SelectedIndex=selected;outputTarget.EndUpdate();record.Invalidate();Filter();
+        int selected=outputTarget.SelectedIndex<0?0:outputTarget.SelectedIndex;outputCaption.Text=UiLanguage.T("Ausgabe:","Output:");outputTarget.BeginUpdate();outputTarget.Items.Clear();outputTarget.Items.Add("Emulator");outputTarget.Items.Add("Nintendo Switch");outputTarget.Items.Add(UiLanguage.T("Patch zum Teilen","Shareable patch"));outputTarget.SelectedIndex=selected;outputTarget.EndUpdate();applyPatch.Text=UiLanguage.T("Patch anwenden …","Apply patch …");record.Invalidate();Filter();
     }
     MusicTrack Selected {get{return tracks.SelectedItem as MusicTrack;}}
     void DrawTrack(object sender,DrawItemEventArgs e) {
@@ -173,13 +173,30 @@ public class MusicWindow:Form {
         catch(Exception ex){status.Text=UiLanguage.T("Einlesen fehlgeschlagen.","Scan failed.");MessageBox.Show(this,ex.Message,UiLanguage.T("Musikliste","Music List"));}
         finally{busy=false;change.Enabled=true;language.Enabled=true;search.Enabled=true;batch.Enabled=catalog.Any(t=>t.Reason==null);SelectionChanged();}
     }
+    async void ApplyPatch(object sender,EventArgs e){
+        if(busy)return;
+        string patch;
+        using(var picker=new OpenFileDialog {Filter=UiLanguage.T("Odyssey-Patch (*.zip)|*.zip","Odyssey patch (*.zip)|*.zip")}){
+            if(picker.ShowDialog(this)!=DialogResult.OK)return;patch=picker.FileName;
+        }
+        var choice=MessageBox.Show(this,UiLanguage.T("Wohin soll die fertige Mod?\nJa = Emulator, Nein = Nintendo Switch, Abbrechen = nichts erstellen.\n\nDie fertige Mod enthält Spieldaten und darf nicht weitergegeben werden.","Where should the playable mod go?\nYes = emulator, No = Nintendo Switch, Cancel = do nothing.\n\nThe playable mod contains game data and must not be redistributed."),UiLanguage.T("Patch anwenden","Apply patch"),MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question);
+        if(choice==DialogResult.Cancel)return;
+        var target=choice==DialogResult.No?ModOutputTarget.NintendoSwitch:ModOutputTarget.Emulator;
+        busy=true;applyPatch.Enabled=false;build.Enabled=false;batch.Enabled=false;change.Enabled=false;
+        try{
+            string result=await Task.Run(()=>PatchPackage.Apply(patch,root,Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"My Mods"),target));
+            MessageBox.Show(this,UiLanguage.T("Patch mit deinem RomFS-Dump erfolgreich angewendet. Die fertige Mod bitte nicht teilen.","Patch applied using your RomFS dump. Do not share the resulting playable mod."),UiLanguage.T("Fertig","Done"));
+            System.Diagnostics.Process.Start("explorer.exe",'"'+result+'"');
+        }catch(Exception ex){MessageBox.Show(this,ex.Message,UiLanguage.T("Fehler","Error"));}
+        finally{busy=false;applyPatch.Enabled=true;batch.Enabled=true;change.Enabled=true;SelectionChanged();}
+    }
     async void Build(object sender,EventArgs e) {
         var t=Selected;if(busy||t==null||t.Reason!=null)return;
         if(!File.Exists(music.Text)){MessageBox.Show(this,UiLanguage.T("Bitte deine MP3 oder WAV auswählen oder ins Musikfeld ziehen.","Please choose your MP3 or WAV file, or drop it into the music field."));return;}
         if(t.Notice!=null&&MessageBox.Show(this,t.Notice+UiLanguage.T("\n\nFortfahren?","\n\nContinue?"),UiLanguage.T("Feste Originalzeit","Fixed original timing"),MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
         string input=music.Text,target=t.File,soundData=root;bool repeat=loop.Checked;ModOutputTarget output=SelectedOutputTarget;busy=true;build.Enabled=false;batch.Enabled=false;change.Enabled=false;language.Enabled=false;outputTarget.Enabled=false;tracks.Enabled=false;search.Enabled=false;music.Enabled=false;browse.Enabled=false;loop.Enabled=false;
         try{string result=await Task.Run(()=>HutlandAudio.Build(input,soundData,Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"My Mods"),repeat,s=>BeginInvoke((Action)(()=>status.Text=s)),target,t.TrackNo,output));
-            status.Text=UiLanguage.T("Fertig.","Done.");MessageBox.Show(this,output==ModOutputTarget.NintendoSwitch?UiLanguage.T("Switch-Mod erstellt. Kopiere den enthaltenen atmosphere-Ordner auf die SD-Karte.","Switch mod created. Copy the included atmosphere folder to the SD card."):UiLanguage.T("Emulator-Mod erstellt. Kopiere den enthaltenen Ordner Odyssey-Music ins Mod-Verzeichnis.","Emulator mod created. Copy the included Odyssey-Music folder to the mod directory."),UiLanguage.T("Fertig","Done"));System.Diagnostics.Process.Start("explorer.exe",'"'+result+'"');
+            status.Text=UiLanguage.T("Fertig.","Done.");MessageBox.Show(this,output==ModOutputTarget.ShareablePatch?UiLanguage.T("Patch erstellt. Teile nur SHARE-THIS-PATCH.zip. Der Empfänger braucht seinen eigenen unveränderten RomFS-Dump.","Patch created. Share only SHARE-THIS-PATCH.zip. The recipient needs their own unmodified RomFS dump."):output==ModOutputTarget.NintendoSwitch?UiLanguage.T("Switch-Mod erstellt. Kopiere den enthaltenen atmosphere-Ordner auf die SD-Karte.","Switch mod created. Copy the included atmosphere folder to the SD card."):UiLanguage.T("Emulator-Mod erstellt. Kopiere den enthaltenen Ordner Odyssey-Music ins Mod-Verzeichnis.","Emulator mod created. Copy the included Odyssey-Music folder to the mod directory."),UiLanguage.T("Fertig","Done"));System.Diagnostics.Process.Start("explorer.exe",'"'+result+'"');
         }catch(Exception ex){status.Text=UiLanguage.T("Erstellen fehlgeschlagen.","Build failed.");MessageBox.Show(this,ex.Message,UiLanguage.T("Fehler","Error"));}
         finally{busy=false;batch.Enabled=true;change.Enabled=true;language.Enabled=true;outputTarget.Enabled=true;tracks.Enabled=true;search.Enabled=true;music.Enabled=true;browse.Enabled=true;loop.Enabled=true;SelectionChanged();}
     }
