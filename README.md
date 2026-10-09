@@ -13,8 +13,8 @@ Odyssey Music Builder is an unofficial Windows tool for replacing music in a leg
 - Shareable patch output for individual tracks and batches, plus an in-app patch installer.
 - Original RomFS files are read only and are never modified.
 
-<img width="980" height="708" alt="Screenshot 2026-10-09 165852" src="https://github.com/user-attachments/assets/da6880ce-6926-4b79-8399-499775933126" />
-<img width="1118" height="818" alt="Screenshot 2026-10-09 165837" src="https://github.com/user-attachments/assets/e29c433b-995c-4a0d-8ef4-0bb6a18d9dad" />
+<img width="1118" height="818" alt="Screenshot 2026-10-09 165837" src="https://github.com/user-attachments/assets/9a806aad-b53b-4060-abfe-cf69e2a4cffe" />
+<img width="980" height="708" alt="Screenshot 2026-10-09 165852" src="https://github.com/user-attachments/assets/a76d7b68-d9cb-4403-98f1-12be625ec91c" />
 
 ## Requirements
 
