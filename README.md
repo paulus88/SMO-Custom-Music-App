@@ -2,6 +2,10 @@
 
 Odyssey Music Builder is an unofficial Windows tool for replacing music in a legally dumped copy of Super Mario Odyssey. It accepts MP3 and WAV files and creates ready-to-install LayeredFS mods for supported emulators or an Atmosphère-enabled Nintendo Switch.
 
+##Important
+It's in Beta, so there can be Bugs!
+Compatibility with other mods has not been tested.
+
 ## Features
 
 - All 83 tracks shown in the in-game Music List can be replaced.
