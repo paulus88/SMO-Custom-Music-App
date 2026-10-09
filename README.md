@@ -5,7 +5,7 @@ Odyssey Music Builder is an unofficial Windows tool for replacing music in a leg
 ## Features
 
 - All 83 tracks shown in the in-game Music List can be replaced.
-- 142 of 144 detected internal targets are supported, including 59 hidden randomizer targets.
+- 142 of 144 detected internal targets are supported
 - Single-track and batch creation with ordered or random assignment.
 - Built-in MP3/WAV conversion; no external converter is required.
 - German and English interface with a persistent language selector.
@@ -31,7 +31,7 @@ No game files, keys, firmware, copyrighted music, or Nintendo assets are include
 5. Choose `Emulator`, `Nintendo Switch`, or `Shareable patch` as the output.
 6. Select **Create mod**. Generated files are written to `My Mods` beside the application.
 
-Batch mode accepts up to 83 input files. Hidden randomizer targets are filled automatically from the selected files.
+Batch mode accepts up to 83 input files. Hidden targets are filled automatically from the selected files.
 
 ## Shareable patches
 
@@ -61,7 +61,7 @@ Run `BUILD.ps1` on Windows. It uses the .NET Framework C# compiler included with
 
 ## Known limitations
 
-Two hidden randomizer-only targets are not currently replaceable:
+Two hidden targets are not currently replaceable:
 
 - Snow Kingdom town jingle
 - New Donk City scenario 2 layered stream
