@@ -253,15 +253,18 @@ public static partial class HutlandAudio {
         return Build(input,soundData,outputRoot,loop,report,track,0,true);
     }
     public static string Build(string input,string soundData,string outputRoot,bool loop,Action<string> report,string track,int trackNo) {
-        return Build(input,soundData,outputRoot,loop,report,track,trackNo,true,ModOutputTarget.Emulator);
+        return Build(input,soundData,outputRoot,loop,report,track,trackNo,true,ModOutputTarget.Emulator,null);
     }
     public static string Build(string input,string soundData,string outputRoot,bool loop,Action<string> report,string track,int trackNo,ModOutputTarget outputTarget) {
+        return Build(input,soundData,outputRoot,loop,report,track,trackNo,outputTarget,null);
+    }
+    public static string Build(string input,string soundData,string outputRoot,bool loop,Action<string> report,string track,int trackNo,ModOutputTarget outputTarget,MusicOptions options) {
         if(outputTarget==ModOutputTarget.ShareablePatch){
             string temporary=Path.Combine(Path.GetTempPath(),"OM-Patch-"+Guid.NewGuid().ToString("N"));
-            try{string mod=Build(input,soundData,temporary,loop,report,track,trackNo,false,ModOutputTarget.Emulator);return PatchPackage.Create(mod,soundData,outputRoot);}
+            try{string mod=Build(input,soundData,temporary,loop,report,track,trackNo,false,ModOutputTarget.Emulator,options);return PatchPackage.Create(mod,soundData,outputRoot);}
             finally{if(Directory.Exists(temporary))Directory.Delete(temporary,true);}
         }
-        return Build(input,soundData,outputRoot,loop,report,track,trackNo,true,outputTarget);
+        return Build(input,soundData,outputRoot,loop,report,track,trackNo,true,outputTarget,options);
     }
     static GameRoute RouteForFile(string soundData,string track){
         var matches=GameMusicData.Routes(soundData).Values.Where(r=>Path.GetFileName(r.File)==track).ToArray();
@@ -277,9 +280,10 @@ public static partial class HutlandAudio {
         return File.Exists(archive)&&GameMusicData.Routes(soundData).Values.Where(r=>Path.GetFileName(r.File)==track).Any(r=>GameMusicData.HasArchiveMember(archive,r.Name+".byml"));
     }
     static string Build(string input,string soundData,string outputRoot,bool loop,Action<string> report,string track,int trackNo,bool createZip) {
-        return Build(input,soundData,outputRoot,loop,report,track,trackNo,createZip,ModOutputTarget.Emulator);
+        return Build(input,soundData,outputRoot,loop,report,track,trackNo,createZip,ModOutputTarget.Emulator,null);
     }
-    static string Build(string input,string soundData,string outputRoot,bool loop,Action<string> report,string track,int trackNo,bool createZip,ModOutputTarget outputTarget) {
+    static string Build(string input,string soundData,string outputRoot,bool loop,Action<string> report,string track,int trackNo,bool createZip,ModOutputTarget outputTarget,MusicOptions options) {
+        LoopRegion region=options==null?null:options.Loop;
         if(string.IsNullOrEmpty(track)||Path.GetFileName(track)!=track||!track.EndsWith(".bfstm",StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Ungueltige Musik-Auswahl.");
         string streamPath=Path.Combine(soundData,"stream",track),archivePath=Path.Combine(soundData,"BgmResourceStdPrefetch.aras");
@@ -294,10 +298,20 @@ public static partial class HutlandAudio {
         int inputSamples=channels[0].Length,targetCodec=original[StreamInfo(original)];int targetChannels=original[StreamInfo(original)+2];bool mono=targetChannels==1,layered=targetChannels>2,replaceAll=trackNo==-2,rhythm=HasRhythmInfo(soundData,track);
         int loopStart=0,streamInfo=StreamInfo(original);
         if(layered){CheckLayered(original);CheckLayeredRoute(Path.Combine(soundData,"BgmData.bfsar"),track);}
-        if(layered||rhythm){channels=FitFall(channels,I32(original,streamInfo+12));loop=original[streamInfo+1]!=0;loopStart=I32(original,streamInfo+8);}
+        string volumeReport;channels=ApplyVolume(channels,targetRate,streamPath,options,out volumeReport);
+        if(volumeReport!=null)report(volumeReport);
+        bool customLoop=!layered&&loop&&region!=null;
+        if(layered||(rhythm&&!customLoop)){channels=FitFall(channels,I32(original,streamInfo+12));loop=original[streamInfo+1]!=0;loopStart=I32(original,streamInfo+8);}
         if(layered)report(replaceAll?UiLanguage.T("Mehrstamm-Musik: Hauptspur wird ersetzt; vier Originalstämme werden stummgeschaltet ...","Layered music: replacing the main track and muting four original stems ..."):UiLanguage.T("Mehrspur-Musik: Spielspur ","Layered music: replacing game track ")+trackNo+UiLanguage.T(" wird ersetzt; alle anderen bleiben erhalten ...","; all other tracks are preserved ..."));
-        else if(rhythm)report(UiLanguage.T("Rhythmusdaten erkannt: Originallänge und Originalschleife bleiben erhalten ...","Rhythm data detected: preserving original duration and loop ..."));
+        else if(rhythm&&!customLoop)report(UiLanguage.T("Rhythmusdaten erkannt: Originallänge und Originalschleife bleiben erhalten ...","Rhythm data detected: preserving original duration and loop ..."));
         else if(trackNo!=0)throw new InvalidDataException("Eine Stereodatei besitzt keine weitere Spielspur.");
+        string loopReport=null;
+        if(customLoop){
+            int blockSamples=I32(original,streamInfo+24);
+            channels=ApplyLoopRegion(channels,region,targetRate,blockSamples,out loopStart);
+            loopReport=UiLanguage.T("Eigener Loop: ","Custom loop: ")+region.Describe()+UiLanguage.T(" (im Stream ab Sample "," (stream loop start sample ")+loopStart+UiLanguage.T(", blockausgerichtet)",", block aligned)");
+            report(loopReport+" ...");
+        }
         report(UiLanguage.T("Musik wird ins Odyssey-Format umgewandelt ...","Converting music to the Odyssey format ..."));
         short[][] encodedChannels=channels;
         if(mono){
@@ -350,8 +364,9 @@ public static partial class HutlandAudio {
             "Odyssey Music\r\nTarget: "+track+"\r\nMP3/WAV was decoded and verified after encoding as "+(targetCodec==1?"PCM16":"DSP-ADPCM")+".\r\n")+
             "Samples: "+decoded.SampleCount+UiLanguage.T("\r\nSekunden: ","\r\nSeconds: ")+(decoded.SampleCount/(double)targetRate).ToString("F3")+
             UiLanguage.T("\r\nKanaele: ","\r\nChannels: ")+decoded.ChannelCount+"\r\nSample rate: "+targetRate+"\r\nSNR: "+snr.ToString("F2")+" dB\r\n"+
-            (layered||rhythm?(replaceAll?UiLanguage.T("Mehrstamm: Hauptspur (Kanaele 0/1) ersetzt; alle vier weiteren Stereo-Staemme stummgeschaltet. ","Layered: main track (channels 0/1) replaced; all four additional stereo stems muted. "):layered?UiLanguage.T("Mehrspur: Spielspur ","Layered: game track ")+trackNo+UiLanguage.T(" (Kanaele "," (channels ")+(trackNo*2)+"/"+(trackNo*2+1)+UiLanguage.T(") ersetzt; alle anderen Kanaele unveraendert. ",") replaced; all other channels unchanged. "):UiLanguage.T("Rhythmus-Titel: ","Rhythm track: "))+UiLanguage.T("Originallaenge sowie Loop-/Regionendaten bleiben erhalten.\r\nEingabedauer: ","Original duration and loop/region data are preserved.\r\nInput duration: ")+(inputSamples/(double)targetRate).ToString("F3")+" s; "+(inputSamples>channels[0].Length?UiLanguage.T("auf Originallaenge gekuerzt","shortened to original duration"):inputSamples<channels[0].Length?UiLanguage.T("bis Originallaenge wiederholt","repeated to original duration"):UiLanguage.T("Laenge unveraendert","duration unchanged"))+UiLanguage.T(".\r\nOriginal-Loopstart: ",".\r\nOriginal loop start: ")+(loopStart/(double)targetRate).ToString("F3")+" s.\r\n":"")+
+            (layered||(rhythm&&!customLoop)?(replaceAll?UiLanguage.T("Mehrstamm: Hauptspur (Kanaele 0/1) ersetzt; alle vier weiteren Stereo-Staemme stummgeschaltet. ","Layered: main track (channels 0/1) replaced; all four additional stereo stems muted. "):layered?UiLanguage.T("Mehrspur: Spielspur ","Layered: game track ")+trackNo+UiLanguage.T(" (Kanaele "," (channels ")+(trackNo*2)+"/"+(trackNo*2+1)+UiLanguage.T(") ersetzt; alle anderen Kanaele unveraendert. ",") replaced; all other channels unchanged. "):UiLanguage.T("Rhythmus-Titel: ","Rhythm track: "))+UiLanguage.T("Originallaenge sowie Loop-/Regionendaten bleiben erhalten.\r\nEingabedauer: ","Original duration and loop/region data are preserved.\r\nInput duration: ")+(inputSamples/(double)targetRate).ToString("F3")+" s; "+(inputSamples>channels[0].Length?UiLanguage.T("auf Originallaenge gekuerzt","shortened to original duration"):inputSamples<channels[0].Length?UiLanguage.T("bis Originallaenge wiederholt","repeated to original duration"):UiLanguage.T("Laenge unveraendert","duration unchanged"))+UiLanguage.T(".\r\nOriginal-Loopstart: ",".\r\nOriginal loop start: ")+(loopStart/(double)targetRate).ToString("F3")+" s.\r\n":"")+
             (bfsar!=null?UiLanguage.T("Prefetch: eingebetteter Eintrag in BgmData.bfsar eindeutig zugeordnet und ersetzt.\r\n","Prefetch: embedded BgmData.bfsar entry was mapped unambiguously and replaced.\r\n"):needsPrefetch?UiLanguage.T("Prefetch: Original-INFO eindeutig zugeordnet; erster Audiobereich ersetzt.\r\n","Prefetch: original INFO mapped unambiguously; first audio area replaced.\r\n"):UiLanguage.T("Prefetch: laut BgmData.bfsar fuer dieses Ziel nicht vorhanden; kein Archiv ausgegeben.\r\n","Prefetch: not present for this target according to BgmData.bfsar; no archive was written.\r\n"))+
+            (loopReport!=null?loopReport+"\r\n":"")+(volumeReport!=null?volumeReport+"\r\n":"")+
             UiLanguage.T("Nicht im Spiel getestet.\r\n","Not tested in the game.\r\n"),Encoding.UTF8);
         File.WriteAllText(Path.Combine(destination,"INSTALLATION.txt"),forSwitch?UiLanguage.T(
             "Konsole vollständig ausschalten. Den enthaltenen Ordner atmosphere auf die Wurzel der SD-Karte kopieren und Ordner zusammenführen.\r\nDie Mod liegt danach unter atmosphere/contents/0100000000010000/romfs/SoundData.\r\nAndere Musik-Mods für Super Mario Odyssey deaktivieren. Danach die Konsole über Atmosphère starten.\r\nZum Entfernen nur die von dieser Mod hinzugefügten Dateien beziehungsweise den Titelordner nach vorheriger Sicherung löschen.\r\n",
@@ -408,6 +423,11 @@ public static class Program {
         try {
             if(args.Length==4&&args[0]=="--pack-patch") {Console.WriteLine(PatchPackage.Create(args[1],args[2],args[3]));return 0;}
             if(args.Length==5&&args[0]=="--apply-patch") {Console.WriteLine(PatchPackage.Apply(args[1],args[2],args[3],args[4]=="switch"?ModOutputTarget.NintendoSwitch:ModOutputTarget.Emulator));return 0;}
+            if(args.Length>=7&&args.Length<=9&&args[0]=="--build-loop") {
+                var inv=System.Globalization.CultureInfo.InvariantCulture;
+                var options=new MusicOptions {Loop=args[5]=="-"?null:new LoopRegion(double.Parse(args[5],inv),double.Parse(args[6],inv)),MatchLoudness=args.Length>=8&&args[7]=="match",GainDb=args.Length==9?double.Parse(args[8],inv):0};
+                Console.WriteLine(HutlandAudio.Build(args[1],args[2],args[3],true,s=>Console.WriteLine(s),args[4],0,ModOutputTarget.Emulator,options));return 0;
+            }
             if(args.Length>=5&&args.Length<=6&&args[0]=="--build-patch") {Console.WriteLine(HutlandAudio.Build(args[1],args[2],args[3],true,s=>Console.WriteLine(s),args[4],args.Length==6?int.Parse(args[5]):0,ModOutputTarget.ShareablePatch));return 0;}
             if(args.Length>=4&&args.Length<=6&&args[0]=="--build") {
                 string r=HutlandAudio.Build(args[1],args[2],args[3],true,s=>Console.WriteLine(s),args.Length>=5?args[4]:HutlandAudio.Track,args.Length==6?int.Parse(args[5]):0);
@@ -422,6 +442,10 @@ public static class Program {
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
             if(args.Length==3&&args[0]=="--preview") {
                 using(var form=new MusicWindow(args[1],true))form.TestAndRender(args[2]);return 0;
+            }
+            if(args.Length==7&&args[0]=="--preview-loop") {
+                var inv=System.Globalization.CultureInfo.InvariantCulture;int rate=HutlandAudio.TargetRate(args[2],args[3]);
+                using(var editor=new LoopEditor(HutlandAudio.Decode(args[1],rate),rate,Path.GetFileName(args[1]),new LoopRegion(double.Parse(args[5],inv),double.Parse(args[6],inv))))editor.RenderPreview(args[4]);return 0;
             }
             if(args.Length==3&&args[0]=="--preview-batch") {
                 var available=MusicCatalog.Scan(GameMusicData.NormalizeRoot(args[1])).Where(t=>t.Reason==null);

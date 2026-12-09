@@ -1,4 +1,4 @@
-# Odyssey Music Builder 1.0
+# Odyssey Music Builder 1.1
 
 Odyssey Music Builder is an unofficial Windows tool for replacing music in a legally dumped copy of Super Mario Odyssey. It accepts MP3 and WAV files and creates ready-to-install LayeredFS mods for supported emulators or an Atmosphère-enabled Nintendo Switch.
 
@@ -16,6 +16,10 @@ Compatibility with other mods has not been tested.
 - Emulator output and Atmosphère Switch output.
 - Shareable patch output for individual tracks and batches, plus an in-app patch installer.
 - Original RomFS files are read only and are never modified.
+- New in 1.1: loop editor with waveform and preview; set your own loop start and end, also in batch mode.
+- New in 1.1: loudness is matched to the original track automatically, with a fine-adjustment slider (±24 dB).
+- New in 1.1: listen to the original game track and to your song (as it will sound in the game) inside the app.
+- New in 1.1: redesigned interface.
 
 <img width="1118" height="818" alt="Screenshot 2026-10-09 165837" src="https://github.com/user-attachments/assets/9a806aad-b53b-4060-abfe-cf69e2a4cffe" />
 <img width="980" height="708" alt="Screenshot 2026-10-09 165852" src="https://github.com/user-attachments/assets/a76d7b68-d9cb-4403-98f1-12be625ec91c" />
@@ -39,6 +43,12 @@ No game files, keys, firmware, copyrighted music, or Nintendo assets are include
 6. Select **Create mod**. Generated files are written to `My Mods` beside the application.
 
 Batch mode accepts up to 83 input files. Hidden targets are filled automatically from the selected files.
+
+## Custom loops and loudness
+
+Click **Loop …** to open the loop editor. Drag the start and end markers, use the mouse wheel to zoom, and press **Hear the seam** to hear the jump from the loop end back to the loop start. The loop start is moved to the next stream block boundary; the skipped samples are appended after the loop end, so the result sounds the same. Layered tracks keep their original length and loop. Rhythm tracks accept a custom loop, but the game's beat-synced effects may then drift.
+
+**Match the original's loudness** (on by default) measures both tracks (ITU-R BS.1770) and adjusts your song to the loudness of the game track it replaces. The slider adds a fine adjustment. A soft limiter prevents clipping.
 
 ## Shareable patches
 

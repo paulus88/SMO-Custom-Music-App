@@ -108,7 +108,7 @@ public static class GameMusicData {
     }
 }
 public class GameRoute {public string Name,File;public int Channels,PrefetchId;public int[][] Tracks;}
-public class MusicTrack {public int Number,TrackNo; public string Key,File,Name,Reason,Notice; public bool Hidden; public override string ToString(){return Number.ToString("00")+"  "+Name;} }
+public class MusicTrack {public int Number,TrackNo; public string Key,File,Name,Reason,Notice; public bool Hidden,Layered; public override string ToString(){return Number.ToString("00")+"  "+Name;} }
 public static class MusicCatalog {
     static readonly Dictionary<string,string> ExtraNames=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase) {
         {"RsBgmBeforeGK","Vor dem finalen Bowser-Kampf"},
@@ -191,7 +191,7 @@ public static class MusicCatalog {
             if(route.Tracks==null||(row.TrackNo==-2?!route.Tracks.Select((t,i)=>t.Length==2&&t[0]==i*2&&t[1]==i*2+1).All(ok=>ok):row.TrackNo>=route.Tracks.Length||route.Tracks[row.TrackNo].Length!=2)){row.Reason=english?"The detected track layout is missing from the BFSAR mapping.":"Die ermittelte Spuraufteilung fehlt in der BFSAR-Zuordnung.";continue;}
             string target=Path.Combine(root,route.File);
             row.Reason=HutlandAudio.Compatibility(target,archive,route.PrefetchId>=0,row.TrackNo);
-            if(row.Reason==null&&route.Channels>2)row.Notice=HutlandAudio.LayeredNotice(target,row.TrackNo);
+            if(row.Reason==null&&route.Channels>2){row.Notice=HutlandAudio.LayeredNotice(target,row.TrackNo);row.Layered=true;}
             else if(row.Reason==null&&GameMusicData.HasArchiveMember(Path.Combine(root,"BgmRhythmInfo.szs"),id+".byml"))row.Notice=HutlandAudio.RhythmNotice(target);
         }
         // The in-game music list covers only part of Odyssey's BFSAR streams.
@@ -209,7 +209,7 @@ public static class MusicCatalog {
             else if(route.Tracks==null||route.Tracks.Length<1)extra.Reason=english?"The BFSAR mapping does not contain a game track.":"Die BFSAR-Zuordnung enthält keine Spielspur.";
             else extra.Reason=HutlandAudio.Compatibility(Path.Combine(stream,file),archive,route.PrefetchId>=0,extra.TrackNo);
             if(extra.Reason==null){
-                if(route.Channels>2)extra.Notice=HutlandAudio.LayeredNotice(Path.Combine(stream,file),-2);
+                if(route.Channels>2){extra.Notice=HutlandAudio.LayeredNotice(Path.Combine(stream,file),-2);extra.Layered=true;}
                 else if(GameMusicData.HasArchiveMember(Path.Combine(root,"BgmRhythmInfo.szs"),route.Name+".byml"))extra.Notice=HutlandAudio.RhythmNotice(Path.Combine(stream,file));
                 covered.Add(file);
             }
