@@ -21,8 +21,8 @@ Compatibility with other mods has not been tested.
 - New in 1.1: listen to the original game track and to your song (as it will sound in the game) inside the app.
 - New in 1.1: redesigned interface.
 
-<img width="1118" height="818" alt="Screenshot 2026-10-09 165837" src="https://github.com/user-attachments/assets/9a806aad-b53b-4060-abfe-cf69e2a4cffe" />
-<img width="980" height="708" alt="Screenshot 2026-10-09 165852" src="https://github.com/user-attachments/assets/a76d7b68-d9cb-4403-98f1-12be625ec91c" />
+<img width="1118" height="818" alt="Screenshot 2026-10-09 165837" src="images/main-window.png" />
+<img width="980" height="708" alt="Screenshot 2026-10-09 165852" src="images/main-window-2.png" />
 
 ## Requirements
 
